@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小学生和初中生的 AI 学习助手 - 探索之旅</title>
+    <!-- 引入外部资源 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    
+    <!-- 自定义配置 - 低饱和度配色 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5c677d', // 深灰蓝（低饱和）
+                        secondary: '#7d8597', // 浅灰蓝
+                        accent: '#979dac', // 淡灰蓝
+                        light: '#f1f5f9', // 极浅灰
+                        dark: '#1e293b', // 深灰（非纯黑）
+                        success: '#64748b', // 暗绿
+                        warning: '#94a3b8', // 暗黄
+                        danger: '#8395a7', // 暗红
+                    },
+                    fontFamily: {
+                        sans: ['Microsoft YaHei', 'PingFang SC', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 1px 2px rgba(0,0,0,0.08);
+            }
+            .transition-custom {
+                transition: all 0.3s ease-in-out;
+            }
+            .card-hover {
+                @apply hover:shadow-md hover:-translate-y-1 transition-custom;
+            }
+            .chat-message {
+                @apply rounded-lg px-4 py-3 max-w-[80%] mb-4;
+            }
+            .chat-user {
+                @apply bg-primary text-white ml-auto;
+            }
+            .chat-ai {
+                @apply bg-gray-200 text-dark mr-auto;
+            }
+            .typing-indicator {
+                @apply flex items-center space-x-1 text-sm text-gray-500;
+            }
+            .typing-dot {
+                @apply w-2 h-2 rounded-full bg-gray-400 animate-bounce;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-light font-sans text-dark">
+    <!-- 导航栏 - 移除「分科学习」和「联系我们」，保留「学习技巧」 -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-sm shadow-sm">
+        <nav class="container mx-auto px-4 py-3 flex items-center justify-between">
+            <!-- 网站标题 -->
+            <a href="#" class="flex items-center space-x-2">
+                <i class="fa fa-book text-primary text-2xl"></i>
+                <span class="text-xl font-bold text-primary">小学初中AI学习助手</span>
+            </a>
+            
+            <!-- 桌面端导航 - 移除分科学习、联系我们，保留学习技巧 -->
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="#home" class="font-medium text-primary hover:text-secondary transition-custom text-sm md:text-base">首页</a>
+                <a href="#tools" class="font-medium text-gray-700 hover:text-primary transition-custom text-sm md:text-base">学习工具</a>
+                <a href="#tips" class="font-medium text-gray-700 hover:text-primary transition-custom text-sm md:text-base">学习技巧</a>
+            </div>
+            
+            <!-- 移动端菜单按钮 -->
+            <button id="menuBtn" class="md:hidden text-gray-700 focus:outline-none">
+                <i class="fa fa-bars text-xl"></i>
+            </button>
+        </nav>
+        
+        <!-- 移动端导航菜单 - 移除分科学习、联系我们，保留学习技巧 -->
+        <div id="mobileMenu" class="md:hidden hidden bg-white border-t border-gray-100">
+            <div class="container mx-auto px-4 py-2 flex flex-col space-y-2">
+                <a href="#home" class="py-2 font-medium text-primary text-sm">首页</a>
+                <a href="#tools" class="py-2 font-medium text-gray-700 hover:text-primary text-sm">学习工具</a>
+                <a href="#tips" class="py-2 font-medium text-gray-700 hover:text-primary text-sm">学习技巧</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 首页/英雄区域 -->
+    <section id="home" class="bg-gradient-to-r from-primary to-secondary text-white py-12 md:py-18">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-2/3 mb-8 md:mb-0">
+                    <h1 class="text-[clamp(1.8rem,4vw,2.8rem)] font-bold leading-tight text-shadow mb-4">
+                        小学和初中的<br>AI 学习好帮手
+                    </h1>
+                    <p class="text-base md:text-lg mb-6 max-w-lg text-white/90">
+                        找到适合1年级到9年级学生的AI学习工具，轻松搞定各科难题，让学习变得更有趣、更高效！
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <a href="#tools" class="bg-white text-primary px-5 py-2 rounded-lg font-medium hover:bg-gray-100 transition-custom text-sm md:text-base">
+                            探索工具
+                        </a>
+                        <a href="#tips" class="bg-transparent border-2 border-white text-white px-5 py-2 rounded-lg font-medium hover:bg-white/10 transition-custom text-sm md:text-base">
+                            学习技巧
+                        </a>
+                    </div>
+                </div>
+                <div class="md:w-1/3 flex justify-center">
+                    <img src="https://picsum.photos/id/20/400/300" alt="小学初中AI学习" class="rounded-lg shadow-md max-w-full h-auto">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 学习工具页面（原特色工具展示移到此处作为顶部） -->
+    <section id="tools" class="py-12 bg-white">
+        <div class="container mx-auto px-4">
+            <!-- 原特色工具展示部分 - 移到此处作为顶部 -->
+            <div class="mb-12">
+                <h2 class="text-xl md:text-2xl font-bold text-center mb-8 text-dark">适合1年级到9年级的AI工具</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- 理科 -->
+                    <div class="bg-light rounded-lg p-5 card-hover">
+                        <div class="text-primary text-2xl mb-3">
+                            <i class="fa fa-flask"></i>
+                        </div>
+                        <h3 class="text-lg font-bold mb-2">理科</h3>
+                        <p class="text-sm mb-3 text-gray-600">
+                            包含数学、物理、化学、生物等理科科目，覆盖1-9年级知识点
+                        </p>
+                        <a href="#science" class="text-primary text-sm font-medium hover:underline">了解更多 →</a>
+                    </div>
+                    
+                    <!-- 文科 -->
+                    <div class="bg-light rounded-lg p-5 card-hover">
+                        <div class="text-primary text-2xl mb-3">
+                            <i class="fa fa-book"></i>
+                        </div>
+                        <h3 class="text-lg font-bold mb-2">文科</h3>
+                        <p class="text-sm mb-3 text-gray-600">
+                            包含语文、英语、历史、地理等文科科目，适配1-9年级学习要求
+                        </p>
+                        <a href="#arts" class="text-primary text-sm font-medium hover:underline">了解更多 →</a>
+                    </div>
+                    
+                    <!-- 综合 -->
+                    <div class="bg-light rounded-lg p-5 card-hover">
+                        <div class="text-primary text-2xl mb-3">
+                            <i class="fa fa-cogs"></i>
+                        </div>
+                        <h3 class="text-lg font-bold mb-2">综合</h3>
+                        <p class="text-sm mb-3 text-gray-600">
+                            学习计划、时间管理等综合类工具，帮助养成良好学习习惯
+                        </p>
+                        <a href="#comprehensive" class="text-primary text-sm font-medium hover:underline">了解更多 →</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 工具列表 - 优化跳转链接 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- 数学模块 - 跳转至理科下的数学 -->
+                <div class="bg-light rounded-lg overflow-hidden shadow-sm card-hover">
+                    <img src="https://picsum.photos/id/200/400/200" alt="数学" class="w-full h-36 object-cover">
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-lg font-bold">数学</h3>
+                            <span class="bg-success/10 text-success text-xs font-medium px-2 py-0.5 rounded">数学学习</span>
+                        </div>
+                        <p class="text-gray-600 mb-3 text-sm">覆盖1-9年级所有数学知识点，包括算术、代数、几何等内容</p>
+                        <div class="space-y-1 mb-3">
+                            <div class="flex items-center text-xs text-gray-500">
+                                <i class="fa fa-check text-success mr-1"></i> 智能解题
+                            </div>
+                            <div class="flex items-center text-xs text-gray-500">
+                                <i class="fa fa-check text-success mr-1"></i> 知识点讲解
+                            </div>
+                            <div class="flex items-center text-xs text-gray-500">
+                                <i class="fa fa-check text-success mr-1"></i> 习题推荐
+                            </div>
+                        </div>
+                        <a href="#math-ai-select" class="inline-block text-primary font-medium hover:text-secondary transition-custom text-sm">
+                            选择AI工具 <i class="fa fa-arrow-right ml-1 text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 语文模块 - 跳转至文科下的语文 -->
+                <div class="bg-light rounded-lg overflow-hidden shadow-sm card-hover">
+                    <img src="https://picsum.photos/id/24/400/200" alt="语文" class="w-full h-36 object-cover">
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-lg font-bold">语文</h3>
+                            <span class="bg-success/10 text-success text-xs font-medium px-2 py-0.5 rounded">语文学习</span>
+                        </div>
+                        <p class="text-gray-600 mb-3 text-sm">覆盖1-9年级语文知识点，包括阅读理解、写作、古诗文等</p>
+                        <div class="space-y-1 mb-3">
+                            <div class="flex items-center text-xs text-gray-500">
+                                <i class="fa fa-check text-success mr-1"></i> 作文批改
+                            </div>
+                            <div class="flex items-center text-xs text-gray-500">
+                                <i class="fa fa-check text-success mr-1"></i> 诗词解析
+                            </div>
+                            <div class="flex items-center text-xs text-gray-500">
+                                <i class="fa fa-check text-success mr-1"></i> 阅读理解指导
+                            </div>
+                        </div>
+                        <a href="#chinese-ai-select" class="inline-block text-primary font-medium hover:text-secondary transition-custom text-sm">
+                            选择AI工具 <i class="fa fa-arrow-right ml-1 text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 英语模块 - 跳转至文科下的英语 -->
+                <div class="bg-light rounded-lg overflow-hidden shadow-sm card-hover">
+                    <img src="https://picsum.photos/id/42/400/200" alt="英语" class="w-full h-36 object-cover">
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-lg font-bold">英语</h3>
+                            <span class="bg-success/10 text-success text-xs font-medium px-2 py-0.5 rounded">英语学习</span>
+                        </div>
+                        <p class="text-gray-600 mb-3 text-sm">覆盖1-9年级英语知识点，包括单词、语法、听力、口语等</p>
+                        <div class="space-y-1 mb-3">
+                            <div class="flex items-center text-xs text-gray-500">
+                                <i class="fa fa-check text-success mr-1"></i> 单词背诵
+                            </div>
+                            <div class="flex items-center text-xs text-gray-500">
+                                <i class="fa fa-check text-success mr-1"></i> 语法解析
+                            </div>
+                            <div class="flex items-center text-xs text-gray-500">
+                                <i class="fa fa-check text-success mr-1"></i> 口语练习
+                            </div>
+                        </div>
+                        <a href="#english-ai-select" class="inline-block text-primary font-medium hover:text-secondary transition-custom text-sm">
+                            选择AI工具 <i class="fa fa-arrow-right ml-1 text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 历史模块 - 跳转至文科下的历史 -->
+                <div class="bg-light rounded-lg overflow-hidden shadow-sm card-hover">
+                    <img src="https://picsum.photos/id/100/400/200" alt="历史" class="w-full h-36 object-cover">
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-lg font-bold">历史</h3>
+                            <span class="bg-success/10 text-success text-xs font-medium px-2 py-0.5 rounded">综合学习</span>
+                        </div>
+                        <p class="text-gray-600 mb-3 text-sm">覆盖1-9年级历史知识点，包括中国史、世界史等内容</p>
+                        <div class="space-y-1 mb-3">
+                            <div class="flex items-center text-xs text-gray-500">
+                                <i class="fa fa-check text-success mr-1"></i> 历史事件解析
+                            </div>
+                            <div class="flex items-center text-xs text-gray-500">
+                                <i class="fa fa-check text-success mr-1"></i> 时间轴梳理
+                            </div>
+                            <div class="flex items-center text-xs text-gray-500">
+                                <i class="fa fa-check text-success mr-1"></i> 考点总结
+                            </div>
+                        </div>
+                        <a href="#history-ai-select" class="inline-block text-primary font-medium hover:text-secondary transition-custom text-sm">
+                            选择AI工具 <i class="fa fa-arrow-right ml-1 text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 物理模块 - 跳转至理科下的物理 -->
+                <div class="bg-light rounded-lg overflow-hidden shadow-sm card-hover">
+                    <img src="https://picsum.photos/id/110/400/200" alt="物理" class="w-full h-36 object-cover">
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-lg font-bold">物理</h3>
+                            <span class="bg-success/10 text-success text-xs font-medium px-2 py-0.5 rounded">综合学习</span>
+                        </div>
+                        <p class="text-gray-600 mb-3 text-sm">覆盖7-9年级物理知识点，包括力学、电学、光学等</p>
+                        <div class="space-y-1 mb-3">
+                            <div class="flex items-center text-xs text-gray-500">
+                                <i class="fa fa-check text-success mr-1"></i> 公式推导
+                            </div>
+                            <div class="flex items-center text-xs text-gray-500">
+                                <i class="fa fa-check text-success mr-1"></i> 实验解析
+                            </div>
+                            <div class="flex items-center text-xs text-gray-500">
+                                <i class="fa fa-check text-success mr-1"></i> 解题思路
+                            </div>
+                        </div>
+                        <a href="#physics-ai-select" class="inline-block text-primary font-medium hover:text-secondary transition-custom text-sm">
+                            选择AI工具 <i class="fa fa-arrow-right ml-1 text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 综合模块 - 跳转至综合分类 -->
+                <div class="bg-light rounded-lg overflow-hidden shadow-sm card-hover">
+                    <img src="https://picsum.photos/id/180/400/200" alt="综合" class="w-full h-36 object-cover">
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-lg font-bold">综合</h3>
+                            <span class="bg-success/10 text-success text-xs font-medium px-2 py-0.5 rounded">综合学习</span>
+                        </div>
+                        <p class="text-gray-600 mb-3 text-sm">学习计划制定、信息总结、协作技巧等综合学习能力提升</p>
+                        <div class="space-y-1 mb-3">
+                            <div class="flex items-center text-xs text-gray-500">
+                                <i class="fa fa-check text-success mr-1"></i> 学习计划制定
+                            </div>
+                            <div class="flex items-center text-xs text-gray-500">
+                                <i class="fa fa-check text-success mr-1"></i> 信息总结技巧
+                            </div>
+                            <div class="flex items-center text-xs text-gray-500">
+                                <i class="fa fa-check text-success mr-1"></i> 协作学习技巧
+                            </div>
+                        </div>
+                        <a href="#comprehensive-ai-select" class="inline-block text-primary font-medium hover:text-secondary transition-custom text-sm">
+                            选择AI工具 <i class="fa fa-arrow-right ml-1 text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 理科分类页面（修改点1：合并小学数学/初中数学为数学，小学科学改为生物，优化化学模块跳转） -->
+    <section id="science" class="py-12 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center mb-6">
+                <a href="#home" class="text-primary mr-3 hover:text-secondary transition-custom">
+                    <i class="fa fa-arrow-left"></i> 返回
+                </a>
+                <h2 class="text-2xl font-bold">理科 - 1-9年级科目分类</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <!-- 数学（合并小学数学+初中数学） -->
+                <div class="bg-white rounded-lg p-5 shadow-sm card-hover">
+                    <h3 class="text-lg font-bold mb-3 text-primary">数学（1-9年级）</h3>
+                    <p class="text-gray-600 text-sm mb-4">口算练习、应用题解题思路、公式理解、错题解析；几何证明、函数解题、知识点梳理、中考题型练习</p>
+                    <a href="#math-ai-select" class="text-primary text-sm font-medium hover:underline">选择AI工具 →</a>
+                </div>
+                
+                <!-- 生物（原小学科学修改） -->
+                <div class="bg-white rounded-lg p-5 shadow-sm card-hover">
+                    <h3 class="text-lg font-bold mb-3 text-primary">生物（3-9年级）</h3>
+                    <p class="text-gray-600 text-sm mb-4">实验原理讲解、科学常识问答、知识点归纳；生物结构解析、生态系统梳理、中考考点提炼</p>
+                    <a href="#biology-ai-select" class="text-primary text-sm font-medium hover:underline">选择AI工具 →</a>
+                </div>
+                
+                <!-- 初中物理 -->
+                <div class="bg-white rounded-lg p-5 shadow-sm card-hover">
+                    <h3 class="text-lg font-bold mb-3 text-primary">初中物理（7-9年级）</h3>
+                    <p class="text-gray-600 text-sm mb-4">公式应用、实验分析、力学/电学解题思路</p>
+                    <a href="#physics-ai-select" class="text-primary text-sm font-medium hover:underline">选择AI工具 →</a>
+                </div>
+                
+                <!-- 初中化学（优化为与数学一致的跳转格式） -->
+                <div class="bg-white rounded-lg p-5 shadow-sm card-hover">
+                    <h3 class="text-lg font-bold mb-3 text-primary">初中化学（8-9年级）</h3>
+                    <p class="text-gray-600 text-sm mb-4">化学方程式配平、物质性质记忆、实验题解析</p>
+                    <a href="#chemistry-ai-select" class="text-primary text-sm font-medium hover:underline">选择AI工具 →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 文科分类页面（修改点2：合并小学语文/初中语文为语文，小学英语/初中英语为英语） -->
+    <section id="arts" class="py-12 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center mb-6">
+                <a href="#home" class="text-primary mr-3 hover:text-secondary transition-custom">
+                    <i class="fa fa-arrow-left"></i> 返回
+                </a>
+                <h2 class="text-2xl font-bold">文科 - 1-9年级科目分类</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <!-- 语文（合并小学语文+初中语文） -->
+                <div class="bg-white rounded-lg p-5 shadow-sm card-hover">
+                    <h3 class="text-lg font-bold mb-3 text-primary">语文（1-9年级）</h3>
+                    <p class="text-gray-600 text-sm mb-4">生字听写、阅读理解答题技巧、作文素材/范文、古诗文背诵；文言文翻译/解析、现代文阅读、作文立意/结构优化</p>
+                    <a href="#chinese-ai-select" class="text-primary text-sm font-medium hover:underline">选择AI工具 →</a>
+                </div>
+                
+                <!-- 英语（合并小学英语+初中英语） -->
+                <div class="bg-white rounded-lg p-5 shadow-sm card-hover">
+                    <h3 class="text-lg font-bold mb-3 text-primary">英语（1-9年级）</h3>
+                    <p class="text-gray-600 text-sm mb-4">单词背诵、口语发音纠正、句型练习、情景对话；语法解析、完形填空/阅读理解解题、作文模板、听力练习</p>
+                    <a href="#english-ai-select" class="text-primary text-sm font-medium hover:underline">选择AI工具 →</a>
+                </div>
+                
+                <!-- 初中历史/道法 -->
+                <div class="bg-white rounded-lg p-5 shadow-sm card-hover">
+                    <h3 class="text-lg font-bold mb-3 text-primary">初中历史/道法（7-9年级）</h3>
+                    <p class="text-gray-600 text-sm mb-4">知识点梳理、材料题解题思路、时间线梳理、考点归纳</p>
+                    <a href="#history-ai-select" class="text-primary text-sm font-medium hover:underline">选择AI工具 →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 综合分类页面 -->
+    <section id="comprehensive" class="py-12 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center mb-6">
+                <a href="#home" class="text-primary mr-3 hover:text-secondary transition-custom">
+                    <i class="fa fa-arrow-left"></i> 返回
+                </a>
+                <h2 class="text-2xl font-bold">综合类 - 学习能力提升</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <!-- 学习计划 -->
+                <div class="bg-white rounded-lg p-5 shadow-sm card-hover">
+                    <h3 class="text-lg font-bold mb-3 text-primary">学习计划制定</h3>
+                    <p class="text-gray-600 text-sm mb-4">每日学习计划拆分、碎片时间利用、番茄工作法落地</p>
+                    <a href="#comprehensive-ai-select" class="text-primary text-sm font-medium hover:underline">选择AI工具 →</a>
+                </div>
+                
+                <!-- 记忆技巧 -->
+                <div class="bg-white rounded-lg p-5 shadow-sm card-hover">
+                    <h3 class="text-lg font-bold mb-3 text-primary">知识点记忆</h3>
+                    <p class="text-gray-600 text-sm mb-4">文科思维导图、理科公式理解、睡前复盘方法</p>
+                    <a href="#comprehensive-ai-select" class="text-primary text-sm font-medium hover:underline">选择AI工具 →</a>
+                </div>
+                
+                <!-- 解题技巧 -->
+                <div class="bg-white rounded-lg p-5 shadow-sm card-hover">
+                    <h3 class="text-lg font-bold mb-3 text-primary">作业解题</h3>
+                    <p class="text-gray-600 text-sm mb-4">独立解题方法、错题本整理、同类题归纳技巧</p>
+                    <a href="#comprehensive-ai-select" class="text-primary text-sm font-medium hover:underline">选择AI工具 →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 数学AI工具选择页面 -->
+    <section id="math-ai-select" class="py-12 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center mb-6">
+                <a href="#science" class="text-primary mr-3 hover:text-secondary transition-custom">
+                    <i class="fa fa-arrow-left"></i> 返回
+                </a>
+                <h2 class="text-2xl font-bold">数学 - AI工具推荐</h2>
+            </div>
+            
+            <!-- 问题输入栏 -->
+            <div class="bg-light rounded-lg p-6 mb-8">
+                <h3 class="text-lg font-bold mb-4">请描述你的学习问题</h3>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <textarea id="math-question" class="w-full p-3 border border-gray-200 rounded-lg focus:outline-none focus:border-primary resize-none" rows="3" placeholder="例如：五年级小数乘法应用题解题思路、初中几何证明题不会做..."></textarea>
+                    <button id="math-recommend-btn" class="bg-primary text-white px-6 py-3 rounded-lg hover:bg-secondary transition-custom">
+                        推荐AI工具
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 工具推荐结果 -->
+            <div id="math-ai-result" class="hidden bg-white rounded-lg p-6 shadow-sm">
+                <h3 class="text-lg font-bold mb-4 text-primary">推荐工具：小猿AI（小猿搜题）</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-gray-700 mb-3"><strong>适用场景：</strong>小学数学（1-6年级）口算练习、应用题解题思路、公式理解、错题解析；初中数学（7-9年级）几何证明、函数解题、中考题型练习</p>
+                        <p class="text-gray-700 mb-3"><strong>工具优势：</strong>适配小学/初中教材，支持拍照解析错题，应用题分步讲解，几何题图形拆解分析，内置中考真题变式练习</p>
+                    </div>
+                    <div class="flex items-center justify-center">
+                        <img src="https://picsum.photos/id/201/300/200" alt="小猿AI" class="rounded-lg shadow-sm">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 语文AI工具选择页面 -->
+    <section id="chinese-ai-select" class="py-12 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center mb-6">
+                <a href="#arts" class="text-primary mr-3 hover:text-secondary transition-custom">
+                    <i class="fa fa-arrow-left"></i> 返回
+                </a>
+                <h2 class="text-2xl font-bold">语文 - AI工具推荐</h2>
+            </div>
+            
+            <!-- 问题输入栏 -->
+            <div class="bg-light rounded-lg p-6 mb-8">
+                <h3 class="text-lg font-bold mb-4">请描述你的学习问题</h3>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <textarea id="chinese-question" class="w-full p-3 border border-gray-200 rounded-lg focus:outline-none focus:border-primary resize-none" rows="3" placeholder="例如：三年级作文素材推荐、初中文言文逐句解析..."></textarea>
+                    <button id="chinese-recommend-btn" class="bg-primary text-white px-6 py-3 rounded-lg hover:bg-secondary transition-custom">
+                        推荐AI工具
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 工具推荐结果 -->
+            <div id="chinese-ai-result" class="hidden bg-white rounded-lg p-6 shadow-sm">
+                <h3 class="text-lg font-bold mb-4 text-primary">推荐工具：百度作业帮（语文模块）/ 豆包AI</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-gray-700 mb-3"><strong>适用场景：</strong>小学语文（1-6年级）生字听写、阅读理解答题技巧、作文素材；初中语文（7-9年级）文言文翻译、作文立意优化</p>
+                        <p class="text-gray-700 mb-3"><strong>工具优势：</strong>生字带拼音/笔顺讲解，文言文逐句解析（含实词/虚词），作文支持分段指导和不同风格范文生成</p>
+                    </div>
+                    <div class="flex items-center justify-center">
+                        <img src="https://picsum.photos/id/24/300/200" alt="语文AI工具" class="rounded-lg shadow-sm">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 英语AI工具选择页面 -->
+    <section id="english-ai-select" class="py-12 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center mb-6">
+                <a href="#arts" class="text-primary mr-3 hover:text-secondary transition-custom">
+                    <i class="fa fa-arrow-left"></i> 返回
+                </a>
+                <h2 class="text-2xl font-bold">英语 - AI工具推荐</h2>
+            </div>
+            
+            <!-- 问题输入栏 -->
+            <div class="bg-light rounded-lg p-6 mb-8">
+                <h3 class="text-lg font-bold mb-4">请描述你的学习问题</h3>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <textarea id="english-question" class="w-full p-3 border border-gray-200 rounded-lg focus:outline-none focus:border-primary resize-none" rows="3" placeholder="例如：四年级单词背诵、初中英语语法解析..."></textarea>
+                    <button id="english-recommend-btn" class="bg-primary text-white px-6 py-3 rounded-lg hover:bg-secondary transition-custom">
+                        推荐AI工具
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 工具推荐结果 -->
+            <div id="english-ai-result" class="hidden bg-white rounded-lg p-6 shadow-sm">
+                <h3 class="text-lg font-bold mb-4 text-primary">推荐工具：英语趣配音AI / 百词斩AI辅学</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-gray-700 mb-3"><strong>适用场景：</strong>小学英语（1-6年级）单词背诵、口语发音纠正；初中英语（7-9年级）语法解析、完形填空解题、听力练习</p>
+                        <p class="text-gray-700 mb-3"><strong>工具优势：</strong>单词结合趣味场景记忆，口语实时发音评分，语法点结合中考真题讲解，听力支持逐句精听</p>
+                    </div>
+                    <div class="flex items-center justify-center">
+                        <img src="https://picsum.photos/id/42/300/200" alt="英语AI工具" class="rounded-lg shadow-sm">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 历史AI工具选择页面 -->
+    <section id="history-ai-select" class="py-12 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center mb-6">
+                <a href="#arts" class="text-primary mr-3 hover:text-secondary transition-custom">
+                    <i class="fa fa-arrow-left"></i> 返回
+                </a>
+                <h2 class="text-2xl font-bold">历史/道法 - AI工具推荐</h2>
+            </div>
+            
+            <!-- 问题输入栏 -->
+            <div class="bg-light rounded-lg p-6 mb-8">
+                <h3 class="text-lg font-bold mb-4">请描述你的学习问题</h3>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <textarea id="history-question" class="w-full p-3 border border-gray-200 rounded-lg focus:outline-none focus:border-primary resize-none" rows="3" placeholder="例如：初中历史时间轴梳理、道法材料题解题思路..."></textarea>
+                    <button id="history-recommend-btn" class="bg-primary text-white px-6 py-3 rounded-lg hover:bg-secondary transition-custom">
+                        推荐AI工具
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 工具推荐结果 -->
+            <div id="history-ai-result" class="hidden bg-white rounded-lg p-6 shadow-sm">
+                <h3 class="text-lg font-bold mb-4 text-primary">推荐工具：全品AI</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-gray-700 mb-3"><strong>适用场景：</strong>初中历史/道法（7-9年级）知识点梳理、材料题解题思路、时间线梳理、考点归纳</p>
+                        <p class="text-gray-700 mb-3"><strong>工具优势：</strong>历史时间线可视化生成，道法材料题按答题模板拆解，贴合中考评分标准</p>
+                    </div>
+                    <div class="flex items-center justify-center">
+                        <img src="https://picsum.photos/id/100/300/200" alt="历史AI工具" class="rounded-lg shadow-sm">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 物理AI工具选择页面 -->
+    <section id="physics-ai-select" class="py-12 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center mb-6">
+                <a href="#science" class="text-primary mr-3 hover:text-secondary transition-custom">
+                    <i class="fa fa-arrow-left"></i> 返回
+                </a>
+                <h2 class="text-2xl font-bold">物理 - AI工具推荐</h2>
+            </div>
+            
+            <!-- 问题输入栏 -->
+            <div class="bg-light rounded-lg p-6 mb-8">
+                <h3 class="text-lg font-bold mb-4">请描述你的学习问题</h3>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <textarea id="physics-question" class="w-full p-3 border border-gray-200 rounded-lg focus:outline-none focus:border-primary resize-none" rows="3" placeholder="例如：八年级物理力学解题思路、电学实验分析..."></textarea>
+                    <button id="physics-recommend-btn" class="bg-primary text-white px-6 py-3 rounded-lg hover:bg-secondary transition-custom">
+                        推荐AI工具
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 工具推荐结果 -->
+            <div id="physics-ai-result" class="hidden bg-white rounded-lg p-6 shadow-sm">
+                <h3 class="text-lg font-bold mb-4 text-primary">推荐工具：网易有道AI辅学</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-gray-700 mb-3"><strong>适用场景：</strong>初中物理（7-9年级）公式应用、实验分析、力学/电学解题思路</p>
+                        <p class="text-gray-700 mb-3"><strong>工具优势：</strong>物理公式关联典型例题，实验现象模拟讲解，错题可归类至薄弱知识点库</p>
+                    </div>
+                    <div class="flex items-center justify-center">
+                        <img src="https://picsum.photos/id/110/300/200" alt="物理AI工具" class="rounded-lg shadow-sm">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 化学AI工具选择页面（与数学格式一致，新增） -->
+    <section id="chemistry-ai-select" class="py-12 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center mb-6">
+                <a href="#science" class="text-primary mr-3 hover:text-secondary transition-custom">
+                    <i class="fa fa-arrow-left"></i> 返回
+                </a>
+                <h2 class="text-2xl font-bold">化学 - AI工具推荐</h2>
+            </div>
+            
+            <!-- 问题输入栏 -->
+            <div class="bg-light rounded-lg p-6 mb-8">
+                <h3 class="text-lg font-bold mb-4">请描述你的学习问题</h3>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <textarea id="chemistry-question" class="w-full p-3 border border-gray-200 rounded-lg focus:outline-none focus:border-primary resize-none" rows="3" placeholder="例如：九年级化学方程式配平技巧、酸碱性实验题解析..."></textarea>
+                    <button id="chemistry-recommend-btn" class="bg-primary text-white px-6 py-3 rounded-lg hover:bg-secondary transition-custom">
+                        推荐AI工具
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 工具推荐结果 -->
+            <div id="chemistry-ai-result" class="hidden bg-white rounded-lg p-6 shadow-sm">
+                <h3 class="text-lg font-bold mb-4 text-primary">推荐工具：作业帮AI（化学专项）</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-gray-700 mb-3"><strong>适用场景：</strong>初中化学（8-9年级）化学方程式配平、物质性质记忆、实验题解析、中考考点突破</p>
+                        <p class="text-gray-700 mb-3"><strong>工具优势：</strong>支持化学方程式智能配平演示，物质性质对比记忆表生成，实验步骤拆解与现象分析，中考化学真题分类练习</p>
+                    </div>
+                    <div class="flex items-center justify-center">
+                        <img src="https://picsum.photos/id/120/300/200" alt="化学AI工具" class="rounded-lg shadow-sm">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 生物AI工具选择页面（新增，对应修改后的生物模块） -->
+    <section id="biology-ai-select" class="py-12 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center mb-6">
+                <a href="#science" class="text-primary mr-3 hover:text-secondary transition-custom">
+                    <i class="fa fa-arrow-left"></i> 返回
+                </a>
+                <h2 class="text-2xl font-bold">生物 - AI工具推荐</h2>
+            </div>
+            
+            <!-- 问题输入栏 -->
+            <div class="bg-light rounded-lg p-6 mb-8">
+                <h3 class="text-lg font-bold mb-4">请描述你的学习问题</h3>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <textarea id="biology-question" class="w-full p-3 border border-gray-200 rounded-lg focus:outline-none focus:border-primary resize-none" rows="3" placeholder="例如：小学科学植物光合作用原理、初中生物细胞结构解析..."></textarea>
+                    <button id="biology-recommend-btn" class="bg-primary text-white px-6 py-3 rounded-lg hover:bg-secondary transition-custom">
+                        推荐AI工具
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 工具推荐结果 -->
+            <div id="biology-ai-result" class="hidden bg-white rounded-lg p-6 shadow-sm">
+                <h3 class="text-lg font-bold mb-4 text-primary">推荐工具：猿辅导AI（生物模块）</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-gray-700 mb-3"><strong>适用场景：</strong>小学科学（3-6年级）生物实验原理、常识问答；初中生物（7-9年级）细胞结构、生态系统、人体生理知识点解析</p>
+                        <p class="text-gray-700 mb-3"><strong>工具优势：</strong>生物结构3D可视化演示，实验步骤动画讲解，知识点思维导图自动生成，中考生物考点快速梳理</p>
+                    </div>
+                    <div class="flex items-center justify-center">
+                        <img src="https://picsum.photos/id/130/300/200" alt="生物AI工具" class="rounded-lg shadow-sm">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 综合AI工具选择页面 -->
+    <section id="comprehensive-ai-select" class="py-12 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center mb-6">
+                <a href="#comprehensive" class="text-primary mr-3 hover:text-secondary transition-custom">
+                    <i class="fa fa-arrow-left"></i> 返回
+                </a>
+                <h2 class="text-2xl font-bold">综合类 - AI工具推荐</h2>
+            </div>
+            
+            <!-- 问题输入栏 -->
+            <div class="bg-light rounded-lg p-6 mb-8">
+                <h3 class="text-lg font-bold mb-4">请描述你的学习问题</h3>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <textarea id="comprehensive-question" class="w-full p-3 border border-gray-200 rounded-lg focus:outline-none focus:border-primary resize-none" rows="3" placeholder="例如：制定七年级周末学习计划、整理数学错题本方法..."></textarea>
+                    <button id="comprehensive-recommend-btn" class="bg-primary text-white px-6 py-3 rounded-lg hover:bg-secondary transition-custom">
+                        推荐AI工具
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 工具推荐结果 -->
+            <div id="comprehensive-ai-result" class="hidden bg-white rounded-lg p-6 shadow-sm">
+                <h3 class="text-lg font-bold mb-4 text-primary">推荐工具：讯飞星火AI</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-gray-700 mb-3"><strong>适用场景：</strong>全学段学习计划制定、碎片时间学习内容推荐、跨学科错题复盘、知识点记忆技巧指导</p>
+                        <p class="text-gray-700 mb-3"><strong>工具优势：</strong>可根据年级/学科/薄弱点定制每日学习计划，推荐碎片时间适配的轻量化学习内容，支持跨学科错题整体分析</p>
+                    </div>
+                    <div class="flex items-center justify-center">
+                        <img src="https://picsum.photos/id/180/300/200" alt="综合AI工具" class="rounded-lg shadow-sm">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 学习技巧页面 -->
+    <section id="tips" class="py-12 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl font-bold text-center mb-10 text-dark">高效学习技巧</h2>
+            
+            <!-- 时间管理技巧 -->
+            <div class="bg-white rounded-lg p-6 shadow-sm mb-8">
+                <h3 class="text-xl font-bold mb-4 text-primary flex items-center">
+                    <i class="fa fa-clock-o mr-2"></i> 时间管理技巧
+                </h3>
+                <ul class="space-y-2 text-gray-700">
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                        <span>制定每日学习计划表，将整体学习目标拆分为可执行的小目标，逐个完成。</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                        <span>充分利用碎片时间（如通勤、课间、等餐时段），进行单词、古诗文等轻量化内容的背诵记忆。</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                        <span>采用番茄工作法，以25分钟为一个专注学习单元，完成后休息5分钟，循环往复，提升专注效率。</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- 知识点记忆技巧 -->
+            <div class="bg-white rounded-lg p-6 shadow-sm mb-8">
+                <h3 class="text-xl font-bold mb-4 text-primary flex items-center">
+                    <i class="fa fa-bookmark mr-2"></i> 知识点记忆技巧
+                </h3>
+                <ul class="space-y-2 text-gray-700">
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                        <span>文科知识点：借助思维导图梳理知识逻辑框架，厘清知识点间的关联，强化整体记忆。</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                        <span>理科公式：结合典型例题理解公式的应用场景和推导逻辑，避免机械死记硬背。</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                        <span>睡前复盘：每天睡前梳理当日所学内容，通过主动回忆强化记忆留存效果。</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- 作业解题技巧 -->
+            <div class="bg-white rounded-lg p-6 shadow-sm mb-8">
+                <h3 class="text-xl font-bold mb-4 text-primary flex items-center">
+                    <i class="fa fa-pencil mr-2"></i> 作业解题技巧
+                </h3>
+                <ul class="space-y-2 text-gray-700">
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                        <span>独立解题优先：遇到难题先自主思考尝试解答，标记无法解决的问题后，再借助AI工具求助。</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                        <span>整理错题本：记录错题并标注错误原因（如概念混淆、计算失误）和对应的知识点漏洞，定期复盘。</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                        <span>归纳解题模板：将同类题目汇总，提炼通用解题思路和模板，做到举一反三。</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- AI工具使用技巧 -->
+            <div class="bg-white rounded-lg p-6 shadow-sm">
+                <h3 class="text-xl font-bold mb-4 text-primary flex items-center">
+                    <i class="fa fa-robot mr-2"></i> AI工具使用技巧
+                </h3>
+                <ul class="space-y-2 text-gray-700">
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                        <span>精准描述问题：向AI工具提问时，明确说明年级、科目、具体需求（如“人教版五年级数学小数乘法解题步骤”）。</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                        <span>定制化练习：利用AI生成针对性练习题，聚焦薄弱知识点强化巩固。</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                        <span>聚焦思路学习：不直接抄袭AI答案，重点分析AI给出的解题思路、方法和逻辑，转化为自身能力。</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- 底部 -->
+    <footer class="bg-dark text-white py-8">
+        <div class="container mx-auto px-4 text-center">
+            <p class="mb-2">小学初中AI学习助手 © 2025 版权所有</p>
+            <p class="text-sm text-gray-400">合理使用AI工具，提升学习效率</p>
+        </div>
+    </footer>
+
+    <!-- 脚本 -->
+    <script>
+        // 移动端菜单切换
+        document.getElementById('menuBtn').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // AI工具推荐按钮点击事件（数学）
+        document.getElementById('math-recommend-btn')?.addEventListener('click', function() {
+            const result = document.getElementById('math-ai-result');
+            result.classList.remove('hidden');
+            // 滚动到结果区域
+            result.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // 语文AI推荐
+        document.getElementById('chinese-recommend-btn')?.addEventListener('click', function() {
+            const result = document.getElementById('chinese-ai-result');
+            result.classList.remove('hidden');
+            result.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // 英语AI推荐
+        document.getElementById('english-recommend-btn')?.addEventListener('click', function() {
+            const result = document.getElementById('english-ai-result');
+            result.classList.remove('hidden');
+            result.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // 历史AI推荐
+        document.getElementById('history-recommend-btn')?.addEventListener('click', function() {
+            const result = document.getElementById('history-ai-result');
+            result.classList.remove('hidden');
+            result.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // 物理AI推荐
+        document.getElementById('physics-recommend-btn')?.addEventListener('click', function() {
+            const result = document.getElementById('physics-ai-result');
+            result.classList.remove('hidden');
+            result.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // 化学AI推荐（新增，与数学逻辑一致）
+        document.getElementById('chemistry-recommend-btn')?.addEventListener('click', function() {
+            const result = document.getElementById('chemistry-ai-result');
+            result.classList.remove('hidden');
+            result.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // 生物AI推荐（新增）
+        document.getElementById('biology-recommend-btn')?.addEventListener('click', function() {
+            const result = document.getElementById('biology-ai-result');
+            result.classList.remove('hidden');
+            result.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // 综合AI推荐
+        document.getElementById('comprehensive-recommend-btn')?.addEventListener('click', function() {
+            const result = document.getElementById('comprehensive-ai-result');
+            result.classList.remove('hidden');
+            result.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
